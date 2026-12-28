@@ -11,7 +11,7 @@
 | `settings_reset.uf2` | 清除 settings | 109 KB |
 
 SHA256：
-- left: `dcacfe97ee1201bbef602ae0e163c2e8b15d1477659d9de2a97da0f7e5fdb09f`
+- left: `0becbfd0c9b35275d81dc978356279464e46bf8df9aed7d4b97dfad01a50bc36`
 - right: `d0c8946a578c028f69e2a6c688c6e1ee80f4e5f499ef47409a2de8d71463e857`
 - settings_reset: `5641f0ae60775e1f5b8929c65ed6fa52214507d8006b185a49d195fcb5afcb13`
 

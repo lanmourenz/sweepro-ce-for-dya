@@ -5,3 +5,11 @@ config SHIELD_SWEEPRO_CE_LEFT
 
 config SHIELD_SWEEPRO_CE_RIGHT
 	def_bool $(shields_list_contains,sweepro-ce_right)
+
+# zmk-feature-device-info reports battery_level_enabled from
+# CONFIG_ZMK_BATTERY_LEVEL_FETCHING, but no such symbol exists in ZMK
+# (battery reporting is ZMK_BATTERY_REPORTING), so DYA Studio always
+# showed battery level as disabled. Define it to mirror the real setting.
+config ZMK_BATTERY_LEVEL_FETCHING
+	bool
+	default y if ZMK_BATTERY_REPORTING
