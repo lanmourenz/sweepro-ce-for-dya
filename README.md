@@ -2,18 +2,18 @@
 
 > **出处与致谢**：SweepPro-CE 键盘原设计由 [ufan](https://github.com/ufan) 无私奉献开源，本仓库是在其开源设计与固件基础上移植 DYA Studio 支持的衍生版本。感谢 ufan 的无私分享。原作者地址：https://github.com/ufan
 
-生成日期：2026-12-28，2026-12-28 晚间更新版（启用运行时传感器旋转，并修复在 DYA Studio 保存编码器绑定后双滚轮失效）。右手按键修复已实机确认恢复；本次滚轮修复**未经实机验证**，刷机前请保留上一版固件以便回滚。
+生成日期：2026-12-28，2026-12-28 晚间更新版（启用运行时传感器旋转、修复保存编码器绑定后双滚轮失效，并补上 runtime macro 的 `&rmacro` behavior 定义，使 DYA Studio 新建的宏能绑定到按键）。右手按键修复已实机确认恢复；滚轮修复与宏绑定修复**未经实机验证**，刷机前请保留上一版固件以便回滚。
 
 ## 文件
 
 | 文件 | 说明 | 大小 |
 |---|---|---|
-| `sweepro-ce_left_dya-studio.uf2` | 左手（central，中枢） | 969 KB |
+| `sweepro-ce_left_dya-studio.uf2` | 左手（central，中枢） | 972 KB |
 | `sweepro-ce_right_dya-studio.uf2` | 右手（peripheral） | 691 KB |
 | `settings_reset.uf2` | 清除 settings（双边都要刷，见下） | 109 KB |
 
 SHA256：
-- left: `9eb3539325b22723b74515c2d2c87dabd3db0387c4b3fa12c9f1f9679d752ddb`
+- left: `de5050be6f0995a69b6d352eb04919dc64cd5e13289a8533e9fc86a18a705145`
 - right: `d0c8946a578c028f69e2a6c688c6e1ee80f4e5f499ef47409a2de8d71463e857`
 - settings_reset: `5641f0ae60775e1f5b8929c65ed6fa52214507d8006b185a49d195fcb5afcb13`
 
@@ -30,7 +30,7 @@ SHA256：
 ## 启用的 DYA Studio 功能（左手 central）
 
 - ZMK Studio 本体（USB + BLE 两种 transport），**locking 已关闭**，连接后可直接编辑，无需解锁组合键
-- Fast keymap、runtime macro / combo / tap dance 在线编辑
+- Fast keymap、runtime macro / combo / tap dance 在线编辑：宏最多 8 个（名字 ≤24 字节，全部宏共享 1024 字节池，单个 ≤256 字节），runtime combo 最多 8 个槽位（每个最多 16 个键位）。keymap 里原有的 7 个 DTS combo 和 1 个 DTS macro 是编译期定义，不在 Studio 里编辑；Studio 新建的是额外的 runtime 宏/combo，保存后持久化
 - Custom settings、settings RPC（睡眠等设备设置）
 - BLE connection management、default layer、OS detection
 - Input stream（实时按键显示）、physical layout 预览（含编码器位置）
@@ -40,7 +40,7 @@ SHA256：
 
 未包含：轨迹球相关、LED animation、devtool/kscan diagnostics 等开发调试模块（dya2 里也是开发版才开）。
 
-编译占用：左手 Flash 61.2% / RAM 46.0%，右手 Flash 43.6% / RAM 26.2%。
+编译占用：左手 Flash 61.3% / RAM 46.2%，右手 Flash 43.6% / RAM 26.2%。
 
 ## 刷机顺序（重要）
 
@@ -77,3 +77,15 @@ SHA256：
 - 编码器：已启用运行时传感器旋转子系统，DYA Studio 里可按层在线改顺/逆时针绑定并持久化。首版在 Studio 保存绑定后双滚轮失效，已补 `CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS=y` 修复，**未经实机验证**。
 - cormoran 的 ZMK fork 是实验性的，作者明确说用在非 DYA 键盘上风险自负。
 - 若刷完键盘无响应：先双边重刷 settings_reset 再按顺序重刷；还不行就刷回原固件。
+
+## 宏与 combo 更新说明（2026-12-28 晚）
+
+对照 DYA Studio 官方文档与 `zmk-feature-runtime-macro` / `zmk-feature-runtime-combo` 模块 README 检查后发现一处缺项：keymap 没有 `#include <behaviors/runtime_macro.dtsi>`，固件里不存在 `&rmacro` behavior，DYA Studio 里即使新建了宏也无法把宏绑定到按键（combo 不需要 keymap 前置定义，原本就能新增）。本次补上该 include，左手固件重新编译；右手与 settings_reset 与上一版逐字节相同。
+
+**不需要刷 settings_reset**，不需要重新配对，只刷左手新版 UF2。已保存的 Studio 设置（keymap、滚轮绑定）不受影响。
+
+在 DYA Studio 里添加宏/combo（2026.12.25.0 起都在 Keymap 页，不再有单独的 Macro&Combo 页）：
+
+- 宏：在 Keymap 页的宏编辑区新建宏（起名字、加步骤），保存后把宏指派到某个按键（内部是 `&rmacro <槽位号>` 绑定）。最多 8 个宏，名字最长 24 字节，单个宏编码后最长 256 字节，全部宏共享 1024 字节存储池。
+- Combo：在 Keymap 页新建 combo，点选触发键位、选触发行为和生效层、设超时，保存后生效。最多 8 个 runtime combo，每个最多 16 个键位，默认超时 50ms。注意与 keymap 里原有的 7 个 DTS combo 叠加生效，键位重叠时更长的 combo 优先。
+- 两者保存后都写入 settings 持久化，重启不丢失；未保存的编辑只在键盘内存里，断开或重启会丢。
