@@ -69,5 +69,7 @@ manifest:
       revision: ac442b55797c05234e0dd12f7a5718959aa35840  # pinned 2026-12-28
     - name: zmk-feature-fast-keymap
       revision: 21d9af3c2ad694f823ad007b361b091c1e366eee  # pinned 2026-12-28
+    - name: zmk-behavior-runtime-sensor-rotate
+      revision: 8b1125ed676c1f5e14145d217984f33d0ebdcef4  # main, pinned 2026-12-28
   self:
     path: config
