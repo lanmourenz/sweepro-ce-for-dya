@@ -1,0 +1,195 @@
+/*
+ * Copyright (c) 2020 The ZMK Contributors
+ * SPDX-License-Identifier: MIT
+ *
+ * Ported from ufan/zmk (support branch, 2022) sweepro-ce shield to
+ * modern ZMK (Zephyr 4.1 / HWMv2) for DYA Studio support.
+ * Matrix, pins and transform are unchanged from the original shield.
+ */
+
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <physical_layouts.dtsi>
+
+/ {
+    chosen {
+        zmk,kscan = &kscan;
+        zmk,physical-layout = &physical_layout0;
+        zephyr,display = &shield_epd;
+    };
+
+    default_transform: keymap_transform_0 {
+        compatible = "zmk,matrix-transform";
+        columns = <10>;
+        rows = <4>;
+        map = <
+RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4)  RC(0,5) RC(0,6) RC(0,7) RC(0,8) RC(0,9)
+RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4)  RC(1,5) RC(1,6) RC(1,7) RC(1,8) RC(1,9)
+RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4)  RC(2,5) RC(2,6) RC(2,7) RC(2,8) RC(2,9)
+                RC(3,2) RC(3,3) RC(3,4)  RC(3,5) RC(3,6) RC(3,7)
+        >;
+    };
+
+    physical_layout0: physical_layout0 {
+        compatible = "zmk,physical-layout";
+        display-name = "SweepPro-CE";
+        transform = <&default_transform>;
+        keys =
+            <&key_physical_attrs 100 100  100   93 0 0 0>,  // 0
+            <&key_physical_attrs 100 100  200   31 0 0 0>,  // 1
+            <&key_physical_attrs 100 100  300    0 0 0 0>,  // 2
+            <&key_physical_attrs 100 100  400   28 0 0 0>,  // 3
+            <&key_physical_attrs 100 100  500   42 0 0 0>,  // 4
+            <&key_physical_attrs 100 100  800   42 0 0 0>,  // 5
+            <&key_physical_attrs 100 100  900   28 0 0 0>,  // 6
+            <&key_physical_attrs 100 100 1000    0 0 0 0>,  // 7
+            <&key_physical_attrs 100 100 1100   31 0 0 0>,  // 8
+            <&key_physical_attrs 100 100 1200   93 0 0 0>,  // 9
+            <&key_physical_attrs 100 100  100  193 0 0 0>,  // 10
+            <&key_physical_attrs 100 100  200  131 0 0 0>,  // 11
+            <&key_physical_attrs 100 100  300  100 0 0 0>,  // 12
+            <&key_physical_attrs 100 100  400  128 0 0 0>,  // 13
+            <&key_physical_attrs 100 100  500  142 0 0 0>,  // 14
+            <&key_physical_attrs 100 100  800  142 0 0 0>,  // 15
+            <&key_physical_attrs 100 100  900  128 0 0 0>,  // 16
+            <&key_physical_attrs 100 100 1000  100 0 0 0>,  // 17
+            <&key_physical_attrs 100 100 1100  131 0 0 0>,  // 18
+            <&key_physical_attrs 100 100 1200  193 0 0 0>,  // 19
+            <&key_physical_attrs 100 100  100  293 0 0 0>,  // 20
+            <&key_physical_attrs 100 100  200  231 0 0 0>,  // 21
+            <&key_physical_attrs 100 100  300  200 0 0 0>,  // 22
+            <&key_physical_attrs 100 100  400  228 0 0 0>,  // 23
+            <&key_physical_attrs 100 100  500  242 0 0 0>,  // 24
+            <&key_physical_attrs 100 100  800  242 0 0 0>,  // 25
+            <&key_physical_attrs 100 100  900  228 0 0 0>,  // 26
+            <&key_physical_attrs 100 100 1000  200 0 0 0>,  // 27
+            <&key_physical_attrs 100 100 1100  231 0 0 0>,  // 28
+            <&key_physical_attrs 100 100 1200  293 0 0 0>,  // 29
+            <&key_physical_attrs 100 100  600  330 0 0 0>,  // 30
+            <&key_physical_attrs 100 100  400  375 0 0 0>,  // 31
+            <&key_physical_attrs 100 100  500  400 0 0 0>,  // 32
+            <&key_physical_attrs 100 100  800  375 0 0 0>,  // 33
+            <&key_physical_attrs 100 100  900  400 0 0 0>,  // 34
+            <&key_physical_attrs 100 100  700  330 0 0 0>;  // 35
+    };
+
+    /* Encoder preview nodes for DYA Studio (physical-layout module).
+       Positions are approximate, between the two halves above the thumbs. */
+    rotary_encoders0: rotary_encoders0 {
+        compatible = "cormoran,physical-layout-rotary-encoders";
+        display-name = "Encoders";
+        encoders = <&encoder_left_preview &encoder_right_preview>;
+    };
+
+    encoder_left_preview: encoder_left_preview {
+        compatible = "cormoran,physical-layout-rotary-encoder";
+        size = <100>;
+        x = <600>;
+        y = <230>;
+    };
+
+    encoder_right_preview: encoder_right_preview {
+        compatible = "cormoran,physical-layout-rotary-encoder";
+        size = <100>;
+        x = <700>;
+        y = <230>;
+    };
+
+    /* Composite kscan: 34 matrix keys + 2 encoder push switches (direct). */
+    kscan: kscan {
+        compatible = "zmk,kscan-composite";
+        rows = <4>;
+        columns = <10>;
+        wakeup-source;
+
+        normal_keys {
+            kscan = <&kscan_matrix>;
+        };
+
+        encoder_keys: encoder_keys {
+            kscan = <&kscan_direct>;
+            row-offset = <3>;
+        };
+    };
+
+    kscan_matrix: kscan_matrix {
+        compatible = "zmk,kscan-gpio-matrix";
+        diode-direction = "col2row";
+        wakeup-source;
+        row-gpios
+            = <&pro_micro 14 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            , <&pro_micro 16 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            , <&pro_micro 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            , <&pro_micro 9  (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            ;
+    };
+
+    kscan_direct: kscan_direct {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source;
+        input-gpios = <&pro_micro 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+
+    left_encoder: encoder_left {
+        compatible = "alps,ec11";
+        status = "disabled";
+        a-gpios = <&pro_micro 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        b-gpios = <&pro_micro 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        resolution = <2>;
+    };
+
+    right_encoder: encoder_right {
+        compatible = "alps,ec11";
+        status = "disabled";
+        a-gpios = <&pro_micro 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        b-gpios = <&pro_micro 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        resolution = <2>;
+    };
+
+    sensors {
+        compatible = "zmk,keymap-sensors";
+        sensors = <&left_encoder &right_encoder>;
+    };
+};
+
+/* E-paper display: GoodDisplay GDEW0102T4 (IL0323, 80x128) on pro_micro SPI.
+   Pins unchanged from the original ufan shield definition. */
+&pinctrl {
+    epd_spi_default: epd_spi_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 17)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 15)>,
+                <NRF_PSEL(SPIM_MISO, 0, 10)>;
+        };
+    };
+
+    epd_spi_sleep: epd_spi_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 0, 17)>,
+                <NRF_PSEL(SPIM_MOSI, 0, 15)>,
+                <NRF_PSEL(SPIM_MISO, 0, 10)>;
+            low-power-enable;
+        };
+    };
+};
+
+&pro_micro_spi {
+    status = "okay";
+    pinctrl-0 = <&epd_spi_default>;
+    pinctrl-1 = <&epd_spi_sleep>;
+    pinctrl-names = "default", "sleep";
+    cs-gpios = <&gpio0 13 GPIO_ACTIVE_LOW>;
+
+    shield_epd: il0323@0 {
+        compatible = "gooddisplay,il0323";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+        width = <80>;
+        height = <128>;
+        reset-gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;
+        dc-gpios = <&gpio0 20 GPIO_ACTIVE_LOW>;
+        busy-gpios = <&gpio0 6 GPIO_ACTIVE_LOW>;
+        pwr = [03 00 26 26];
+        cdi = <0xd2>;
+        tcon = <0x22>;
+    };
+};

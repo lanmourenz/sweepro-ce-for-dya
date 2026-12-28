@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: MIT
+
+if SHIELD_SWEEPRO_CE_LEFT
+
+config ZMK_KEYBOARD_NAME
+	default "SweepPro-CE"
+
+config ZMK_SPLIT_ROLE_CENTRAL
+	default y
+
+config ZMK_USB
+	default y
+
+endif # SHIELD_SWEEPRO_CE_LEFT
+
+if SHIELD_SWEEPRO_CE_RIGHT
+
+config ZMK_KEYBOARD_NAME
+	default "SweepPro-CE-R"
+
+endif # SHIELD_SWEEPRO_CE_RIGHT
+
+if SHIELD_SWEEPRO_CE_LEFT || SHIELD_SWEEPRO_CE_RIGHT
+
+config ZMK_SPLIT
+	default y
+
+endif # SHIELD_SWEEPRO_CE_LEFT || SHIELD_SWEEPRO_CE_RIGHT
+
+if SHIELD_SWEEPRO_CE_LEFT || SHIELD_SWEEPRO_CE_RIGHT
+
+if ZMK_DISPLAY
+
+config IL0323
+	default y
+
+config SPI
+	default y
+
+config LV_Z_VDB_SIZE
+	default 100
+
+config LV_DPI_DEF
+	default 145
+
+config LV_Z_BITS_PER_PIXEL
+	default 1
+
+choice LV_COLOR_DEPTH
+	default LV_COLOR_DEPTH_1
+endchoice
+
+choice ZMK_DISPLAY_WORK_QUEUE
+	default ZMK_DISPLAY_WORK_QUEUE_DEDICATED
+endchoice
+
+endif # ZMK_DISPLAY
+
+endif # SHIELD_SWEEPRO_CE_LEFT || SHIELD_SWEEPRO_CE_RIGHT

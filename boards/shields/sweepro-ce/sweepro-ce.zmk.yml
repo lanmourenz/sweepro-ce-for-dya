@@ -1,0 +1,12 @@
+file_format: "1"
+id: sweepro-ce
+name: SweepPro-CE
+type: shield
+url: https://github.com/lanmourenz/sweepro-ce-ufan-pcb
+requires: [pro_micro]
+features:
+  - keys
+  - display
+siblings:
+  - sweepro-ce_left
+  - sweepro-ce_right
