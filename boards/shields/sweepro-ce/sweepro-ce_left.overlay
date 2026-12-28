@@ -16,7 +16,7 @@
 };
 
 &encoder_keys {
-    column-offset = <2>;
+    col-offset = <2>;
 };
 
 &left_encoder {

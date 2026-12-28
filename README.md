@@ -1,18 +1,18 @@
 # SweepPro-CE DYA Studio 固件（完整版）
 
-生成日期：2026-12-28。**未经实机测试**，刷机前请保留原固件以便回滚。
+生成日期：2026-12-28，2026-12-28 晚间修复版。左手和编码器旋转已实机验证；右手按键修复**未经实机验证**，刷机前请保留原固件以便回滚。
 
 ## 文件
 
 | 文件 | 说明 | 大小 |
 |---|---|---|
-| `sweepro-ce_left_dya-studio.uf2` | 左手（central，中枢） | 953 KB |
+| `sweepro-ce_left_dya-studio.uf2` | 左手（central，中枢） | 952 KB |
 | `sweepro-ce_right_dya-studio.uf2` | 右手（peripheral） | 691 KB |
 | `settings_reset.uf2` | 清除 settings（双边都要刷，见下） | 109 KB |
 
 SHA256：
-- left: `f0623f325e23a8e39a731679d6e2dd0318c34443426f30d84e9166e4f999547e`
-- right: `0366b19068caad1b641f30fbcf5f17d83bfafa4e0549334bc49c6563d0efd250`
+- left: `d1e871ca71345ba8702ba17291888a8c0295948bd02e3ea874548ee9199ef052`
+- right: `d0c8946a578c028f69e2a6c688c6e1ee80f4e5f499ef47409a2de8d71463e857`
 - settings_reset: `5641f0ae60775e1f5b8929c65ed6fa52214507d8006b185a49d195fcb5afcb13`
 
 ## 基于什么
@@ -23,11 +23,11 @@ SHA256：
 - ZMK：cormoran fork `main+dya`（commit `6a60b90f`，与 cormoran/zmk-keyboard-dya2 于 2026-12-27 pin 的一致），Zephyr `v4.1.0+zmk-fixes+nrf-half-duplex-uart`
 - DYA 模块版本已全部 pin 到具体 commit（见源码 `config/west.yml`），对应 DYA Studio 2026.12.25.0 时期的 feature set
 
-源码在 `~/workspace/github/sweepro-ce-dya-studio/`（未推送到 GitHub）。
+源码仓库：https://github.com/lanmourenz/sweepro-ce-for-dya
 
 ## 启用的 DYA Studio 功能（左手 central）
 
-- ZMK Studio 本体（USB + BLE 两种 transport），locking 保持开启
+- ZMK Studio 本体（USB + BLE 两种 transport），**locking 已关闭**，连接后可直接编辑，无需解锁组合键
 - Fast keymap、runtime macro / combo / tap dance 在线编辑
 - Custom settings、settings RPC（睡眠等设备设置）
 - BLE connection management、default layer、OS detection
@@ -37,7 +37,7 @@ SHA256：
 
 未包含：轨迹球相关、LED animation、devtool/kscan diagnostics 等开发调试模块（dya2 里也是开发版才开）。
 
-编译占用：左手 Flash 60.1% / RAM 45.1%，右手 Flash 43.6% / RAM 25.8%。
+编译占用：左手 Flash 60.1% / RAM 45.1%，右手 Flash 43.6% / RAM 26.2%。
 
 ## 刷机顺序（重要）
 
@@ -54,14 +54,20 @@ SHA256：
 
 - 打开 https://studio.dya.cormoran.works （Chrome/Edge）
 - USB：线插左手，选 USB 连接，选键盘的串口。注意键盘输出也要切到 USB。
-- BLE：选 Bluetooth 连接（需要先解锁，见下）
-- 解锁：同时按下**左右两个编码器按键**（combo 已定义在 keymap 里），然后在 Studio 里确认。10 分钟无操作或断开连接后会自动重新锁定。
+- BLE：选 Bluetooth 连接
+- 锁定已关闭，不需要解锁组合键，连接后可直接编辑。keymap 里保留的 `&studio_unlock` combo（双编码器按压）现在是空操作。
 
 在 Studio 里保存过 keymap 后，之后再刷带新 keymap 的固件不会生效，需先在 Studio 里 Restore Stock Settings 或刷 settings_reset。
 
+## 修复版刷机说明（已刷首版的用户）
+
+本次只改了锁定配置、编码器按压偏移、SPI MISO 引脚和右手栈/队列大小，keymap 未变，**不需要刷 settings_reset**，也不需要重新配对。左右手直接刷新版 UF2 即可（先右后左）。
+
+刷完请验证：右手每个键、右手编码器旋转和按压、左手编码器按压、DYA Studio 连接后能否直接编辑。若右手按键仍不触发，再双边刷 settings_reset 后按上面顺序重刷并重新配对，并把结果反馈回来（可附 DYA Studio input-stream 页面是否能看到右手按键事件）。
+
 ## 已知问题 / 未验证项
 
-- **无实机测试**：矩阵、编码器方向、墨水屏显示方向都只做了定义移植，未上机验证。
+- **右手按键修复未实机验证**：首版右手按键不触发、编码器旋转正常。修复版修正了编码器按压的 `col-offset` 拼写（旧拼写 `column-offset` 被驱动静默忽略）、墨水屏 SPI MISO 占用编码器按压脚 P0.10 的冲突，并加大右手 system workqueue 栈与 kscan 事件队列。矩阵引脚经 PCB 原理图核对无误。
 - 墨水屏：驱动用上游 ZMK 的 IL0323 驱动，状态屏用内置屏（built-in），原 ufan 的自定义 widget（LVGL 7 API）未移植，所以屏幕样式和原来不一样；原固件的 180° 旋转、自定义 logo 和 15 秒定时全刷（ufan 私有补丁）未保留，方向可能反了，墨水屏残影可能比原来明显。
 - 编码器：`sensor-bindings` 原样保留；DYA Studio 里编码器只做位置预览，不能在线改映射。
 - cormoran 的 ZMK fork 是实验性的，作者明确说用在非 DYA 键盘上风险自负。
