@@ -19,13 +19,13 @@ SHA256：
 
 ## 基于什么
 
-- 原配置：`lanmourenz/sweepro-ce_config`（keymap、36 键布局原样保留，另加解锁 combo 和 2 个 reserved 层）
-- 原 shield 定义来自 `ufan/zmk` support 分支（2022 年旧版）：矩阵、引脚、transform、编码器、墨水屏引脚全部原样移植
+- 原设计与原配置均出自 [ufan](https://github.com/ufan) 无私奉献开源的 SweepPro-CE（keymap、36 键布局原样保留，另加解锁 combo 和 2 个 reserved 层）
+- 原 shield 定义来自 ufan 的 `ufan/zmk` support 分支（2022 年旧版）：矩阵、引脚、transform、编码器、墨水屏引脚全部原样移植。原作者地址：https://github.com/ufan
 - 板子：原 `nrfmacro` 与上游 `nrfmicro` 1.3 引脚定义完全一致（pro_micro 映射、ext-power、电池分压都相同），故改用上游板 `nrfmicro/nrf52840/zmk`。注意它和 nice!nano 引脚不同，不能互换。
 - ZMK：cormoran fork `main+dya`（commit `6a60b90f`，与 cormoran/zmk-keyboard-dya2 于 2026-12-27 pin 的一致），Zephyr `v4.1.0+zmk-fixes+nrf-half-duplex-uart`
 - DYA 模块版本已全部 pin 到具体 commit（见源码 `config/west.yml`），对应 DYA Studio 2026.12.25.0 时期的 feature set
 
-源码仓库：https://github.com/lanmourenz/sweepro-ce-for-dya
+原作者源码仓库：https://github.com/ufan
 
 ## 启用的 DYA Studio 功能（左手 central）
 
